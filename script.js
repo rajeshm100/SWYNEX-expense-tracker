@@ -73,9 +73,11 @@ function createExpenseForm(editingExpense, onSubmit, onCancel) {
     event.preventDefault();
 
     // Clear old errors
-    [titleError, amountError, categoryError, dateError].forEach(function (error) {
-      error.textContent = "";
-    });
+    [titleError, amountError, categoryError, dateError].forEach(
+      function (error) {
+        error.textContent = "";
+      },
+    );
 
     const title = titleInput.value.trim();
     const amount = Number(amountInput.value);
@@ -125,4 +127,25 @@ function createExpenseForm(editingExpense, onSubmit, onCancel) {
   return form;
 }
 
+// the code for CategoryFilter
+function createCategoryFilter(selectedCategory, onChange) {
+  const select = document.createElement("select");
+  select.className = "category-filter";
 
+  const options = ["All", ...CATEGORIES];
+
+  options.forEach(function (category) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    select.appendChild(option);
+  });
+
+  select.value = selectedCategory;
+
+  select.addEventListener("change", function () {
+    onChange(select.value);
+  });
+
+  return select;
+}
