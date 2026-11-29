@@ -1,1 +1,128 @@
-﻿
+﻿// the code for ExpenseForm
+function createExpenseForm(editingExpense, onSubmit, onCancel) {
+  const form = document.createElement("form");
+  form.className = "expense-form";
+  form.noValidate = true; // so our own error messages show, not the browser's
+
+  // Builds one form-group (label + input + empty error) and returns the error element
+  function addField(labelText, input) {
+    const group = document.createElement("div");
+    group.className = "form-group";
+
+    const label = document.createElement("label");
+    label.textContent = labelText;
+    label.htmlFor = input.id;
+
+    const error = document.createElement("p");
+    error.className = "error-message";
+
+    group.append(label, input, error);
+    form.append(group);
+    return error;
+  }
+
+  // Inputs
+  const titleInput = document.createElement("input");
+  titleInput.type = "text";
+  titleInput.id = "title";
+
+  const amountInput = document.createElement("input");
+  amountInput.type = "number";
+  amountInput.step = "any";
+  amountInput.id = "amount";
+
+  const categorySelect = document.createElement("select");
+  categorySelect.id = "category";
+  categorySelect.add(new Option("Select category", ""));
+  CATEGORIES.forEach(function (category) {
+    categorySelect.add(new Option(category, category));
+  });
+
+  const dateInput = document.createElement("input");
+  dateInput.type = "date";
+  dateInput.id = "date";
+
+  // Fields, each with its own error message
+  const titleError = addField("Title", titleInput);
+  const amountError = addField("Amount", amountInput);
+  const categoryError = addField("Category", categorySelect);
+  const dateError = addField("Date", dateInput);
+
+  // Buttons
+  const submitBtn = document.createElement("button");
+  submitBtn.className = "submit-btn";
+  submitBtn.textContent = editingExpense ? "Update Expense" : "Add Expense";
+  form.append(submitBtn);
+
+  // Edit mode: fill the inputs and show the Cancel button
+  if (editingExpense) {
+    titleInput.value = editingExpense.title;
+    amountInput.value = editingExpense.amount;
+    categorySelect.value = editingExpense.category;
+    dateInput.value = editingExpense.date;
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.className = "cancel-btn";
+    cancelBtn.type = "button";
+    cancelBtn.textContent = "Cancel";
+    cancelBtn.addEventListener("click", onCancel);
+    form.append(cancelBtn);
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    // Clear old errors
+    [titleError, amountError, categoryError, dateError].forEach(function (error) {
+      error.textContent = "";
+    });
+
+    const title = titleInput.value.trim();
+    const amount = Number(amountInput.value);
+    const today = new Date().toLocaleDateString("en-CA"); // today's local date as YYYY-MM-DD
+    let isValid = true;
+
+    if (title === "") {
+      titleError.textContent = "Title is required.";
+      isValid = false;
+    } else if (title.length > 50) {
+      titleError.textContent = "Title must be 50 characters or less.";
+      isValid = false;
+    }
+
+    if (amountInput.value === "") {
+      amountError.textContent = "Amount is required.";
+      isValid = false;
+    } else if (amount <= 0) {
+      amountError.textContent = "Amount must be greater than 0.";
+      isValid = false;
+    }
+
+    if (categorySelect.value === "") {
+      categoryError.textContent = "Please choose a category.";
+      isValid = false;
+    }
+
+    if (dateInput.value === "") {
+      dateError.textContent = "Date is required.";
+      isValid = false;
+    } else if (dateInput.value > today) {
+      dateError.textContent = "Date cannot be in the future.";
+      isValid = false;
+    }
+
+    if (!isValid) return;
+
+    onSubmit({
+      title: title,
+      amount: amount,
+      category: categorySelect.value,
+      date: dateInput.value,
+    });
+    form.reset();
+  });
+
+  return form;
+}
+
+
