@@ -251,3 +251,120 @@ function createTotalSummary(visibleExpenses) {
 
   return summary;
 }
+
+// the code for State (the single source of truth)
+let expenses = [];
+let editingId = null;
+let selectedCategory = "All";
+
+// State actions
+function saveExpenses() {
+  localStorage.setItem("expenses", JSON.stringify(expenses));
+}
+
+function loadExpenses() {
+  const saved = localStorage.getItem("expenses");
+  expenses = saved ? JSON.parse(saved) : [];
+}
+
+function addExpense(data) {
+  expenses.push({ id: Date.now(), ...data });
+  saveExpenses();
+}
+
+function updateExpense(data) {
+  expenses = expenses.map(function (expense) {
+    return expense.id === editingId ? { id: expense.id, ...data } : expense;
+  });
+  editingId = null;
+  saveExpenses();
+}
+
+function deleteExpense(id) {
+  expenses = expenses.filter(function (expense) {
+    return expense.id !== id;
+  });
+  saveExpenses();
+}
+
+function getVisibleExpenses() {
+  if (selectedCategory === "All") return expenses;
+
+  return expenses.filter(function (expense) {
+    return expense.category === selectedCategory;
+  });
+}
+
+// the code for Render (redraws the screen from state)
+const formContainer = document.getElementById("form-container");
+const filterContainer = document.getElementById("filter-container");
+const listContainer = document.getElementById("list-container");
+const totalContainer = document.getElementById("total-container");
+
+// The form is rebuilt only when the mode changes, so typed text is not lost
+function renderForm() {
+  const editingExpense = expenses.find(function (expense) {
+    return expense.id === editingId;
+  });
+
+  formContainer.replaceChildren(
+    createExpenseForm(editingExpense, handleSubmit, handleCancel),
+  );
+}
+
+// The list and the total always come from the same visible expenses
+function renderList() {
+  const visibleExpenses = getVisibleExpenses();
+
+  listContainer.replaceChildren(
+    createExpenseList(visibleExpenses, handleEdit, handleDelete),
+  );
+  totalContainer.replaceChildren(createTotalSummary(visibleExpenses));
+}
+
+// Event handlers: change the state first, then redraw
+function handleSubmit(data) {
+  if (editingId === null) {
+    addExpense(data);
+  } else {
+    updateExpense(data);
+  }
+
+  renderForm();
+  renderList();
+}
+
+function handleCancel() {
+  editingId = null;
+  renderForm();
+}
+
+function handleEdit(id) {
+  editingId = id;
+  renderForm();
+}
+
+function handleDelete(id) {
+  deleteExpense(id);
+
+  // If the deleted expense was being edited, go back to add mode
+  if (editingId === id) {
+    editingId = null;
+    renderForm();
+  }
+
+  renderList();
+}
+
+function handleFilterChange(category) {
+  selectedCategory = category;
+  renderList();
+}
+
+// Start the app
+loadExpenses();
+filterContainer.append(
+  createCategoryFilter(selectedCategory, handleFilterChange),
+);
+renderForm();
+renderList();
