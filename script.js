@@ -1,4 +1,24 @@
-﻿// the code for ExpenseForm
+﻿// the code for CATEGORIES and formatAmount
+const CATEGORIES = [
+  "Food",
+  "Travel",
+  "Shopping",
+  "Bills",
+  "Entertainment",
+  "Other",
+];
+
+function formatAmount(number) {
+  return (
+    "₹" +
+    number.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+  );
+}
+
+// the code for ExpenseForm
 function createExpenseForm(editingExpense, onSubmit, onCancel) {
   const form = document.createElement("form");
   form.className = "expense-form";
@@ -92,7 +112,10 @@ function createExpenseForm(editingExpense, onSubmit, onCancel) {
       isValid = false;
     }
 
-    if (amountInput.value === "") {
+    if (amountInput.validity.badInput) {
+      amountError.textContent = "Amount must be a number.";
+      isValid = false;
+    } else if (amountInput.value === "") {
       amountError.textContent = "Amount is required.";
       isValid = false;
     } else if (amount <= 0) {
