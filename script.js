@@ -149,3 +149,37 @@ function createCategoryFilter(selectedCategory, onChange) {
 
   return select;
 }
+
+// the code for ExpenseItem
+function createExpenseItem(expense, onEdit, onDelete) {
+  const item = document.createElement("li");
+  item.className = "expense-item";
+
+  const title = document.createElement("span");
+  title.className = "expense-title";
+  title.textContent = expense.title;
+
+  const amount = document.createElement("span");
+  amount.className = "expense-amount";
+  amount.textContent = formatAmount(expense.amount);
+
+  const meta = document.createElement("span");
+  meta.className = "expense-meta";
+  meta.textContent = expense.category + " • " + expense.date;
+
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "edit-btn";
+  editBtn.textContent = "Edit";
+  editBtn.addEventListener("click", () => onEdit(expense.id));
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.type = "button";
+  deleteBtn.className = "delete-btn";
+  deleteBtn.textContent = "Delete";
+  deleteBtn.addEventListener("click", () => onDelete(expense.id));
+
+  item.append(title, amount, meta, editBtn, deleteBtn);
+
+  return item;
+}
