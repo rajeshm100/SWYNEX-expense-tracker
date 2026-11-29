@@ -208,3 +208,23 @@ function createExpenseList(expenses, onEdit, onDelete) {
   wrapper.appendChild(list);
   return wrapper;
 }
+
+// the code for TotalSummary
+function createTotalSummary(visibleExpenses) {
+  const total = visibleExpenses.reduce(
+    (sum, expense) => sum + expense.amount,
+    0,
+  );
+
+  const summary = document.createElement("div");
+  summary.className = "total-summary";
+  summary.append("Total: ");
+
+  const amount = document.createElement("span");
+  amount.className = "total-amount";
+  amount.textContent = formatAmount(total);
+
+  summary.append(amount);
+
+  return summary;
+}
