@@ -183,3 +183,28 @@ function createExpenseItem(expense, onEdit, onDelete) {
 
   return item;
 }
+
+// the code for ExpenseList
+function createExpenseList(expenses, onEdit, onDelete) {
+  const wrapper = document.createElement("div");
+
+  // Empty state: show the message instead of the list
+  if (expenses.length === 0) {
+    const message = document.createElement("p");
+    message.className = "empty-message";
+    message.textContent = "No expenses found.";
+    wrapper.appendChild(message);
+    return wrapper;
+  }
+
+  const list = document.createElement("ul");
+  list.className = "expense-list";
+
+  // One item per expense, in the order given
+  expenses.forEach(function (expense) {
+    list.appendChild(createExpenseItem(expense, onEdit, onDelete));
+  });
+
+  wrapper.appendChild(list);
+  return wrapper;
+}
